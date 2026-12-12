@@ -33,10 +33,11 @@ namespace ParkingGarageSystem
                 Console.WriteLine("2. Exit a Vehicle (Check-Out)");
                 Console.WriteLine("3. View Available Slots");
                 Console.WriteLine("4. View Parked Vehicles (Active Tickets)");
-                Console.WriteLine("5. Exit Program");
+                Console.WriteLine("5. Search Vehicle by License Plate");
+                Console.WriteLine("6. View Daily Revenue Report");
+                Console.WriteLine("7. Exit Program");
                 Console.WriteLine("==========================================");
-                Console.Write("Choose an option (1-5): ");
-
+                Console.Write("Choose an option (1-7): ");
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
@@ -57,6 +58,12 @@ namespace ParkingGarageSystem
                             ShowActiveVehicles(garage);
                             break;
                         case "5":
+                            HandleSearchByPlate(garage);
+                            break;
+                        case "6":
+                            ShowDailyRevenue(garage);
+                            break;
+                        case "7":
                             isRunning = false;
                             Console.WriteLine("Shutting down system. Goodbye!");
                             continue;
@@ -173,6 +180,29 @@ namespace ParkingGarageSystem
             {
                 Console.WriteLine($"- [{t.Vehicle.Type}] {t.Vehicle.LicensePlate} ({t.Vehicle.Brand}) -> Slot {t.Slot.SlotId} | Since: {t.EntryTime:hh:mm tt}");
             }
+        }
+        static void HandleSearchByPlate(GarageManager garage)
+        {
+            Console.WriteLine("--- Search Vehicle by Plate ---");
+            Console.Write("Enter License Plate: ");
+            string plate = Console.ReadLine();
+
+            ParkingTicket ticket = garage.FindVehicleByPlate(plate);
+            Console.WriteLine("\n[FOUND] Vehicle Details:");
+            Console.WriteLine($"Ticket ID  : {ticket.TicketId}");
+            Console.WriteLine($"Vehicle    : [{ticket.Vehicle.Type}] {ticket.Vehicle.Brand} {ticket.Vehicle.Model} ({ticket.Vehicle.LicensePlate})");
+            Console.WriteLine($"Parked Slot: {ticket.Slot.SlotId} ({ticket.Slot.Size})");
+            Console.WriteLine($"Entry Time : {ticket.EntryTime:yyyy-MM-dd hh:mm:ss tt}");
+        }
+
+        static void ShowDailyRevenue(GarageManager garage)
+        {
+            DateTime today = DateTime.Now.Date;
+            var report = garage.GetDailyRevenueReport(today);
+
+            Console.WriteLine($"--- Daily Revenue Report ({today:yyyy-MM-dd}) ---");
+            Console.WriteLine($"Completed Check-Outs : {report.TotalVehicles}");
+            Console.WriteLine($"Total Revenue Earned : {report.TotalRevenue} EGP");
         }
     }
 }

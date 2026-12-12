@@ -77,6 +77,28 @@ namespace ParkingGarage.Services
         {
             return _activeTickets.Values.ToList();
         }
+        public ParkingTicket FindVehicleByPlate(string licensePlate)
+        {
+            if (string.IsNullOrWhiteSpace(licensePlate))
+                throw new ArgumentException("License plate cannot be empty.");
+
+            string normalizedPlate = licensePlate.Trim().ToUpper();
+
+            if (!_activeTickets.ContainsKey(normalizedPlate))
+                throw new Exceptions.VehicleNotFoundException($"No active vehicle found with plate '{normalizedPlate}'.");
+
+            return _activeTickets[normalizedPlate];
+        }
+
+        public (int TotalVehicles, decimal TotalRevenue) GetDailyRevenueReport(DateTime date)
+        {
+            var dailyTickets = _completedTickets
+                .Where(t => t.ExitTime.HasValue && t.ExitTime.Value.Date == date.Date)
+                .ToList();
+
+            decimal totalRevenue = dailyTickets.Sum(t => t.TotalFee);
+            return (dailyTickets.Count, totalRevenue);
+        }
     }
 
 }
