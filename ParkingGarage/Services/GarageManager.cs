@@ -4,7 +4,7 @@ using ParkingGarage.Models;
 
 namespace ParkingGarage.Services
 {
-    public class GarageManager
+    public class GarageManager : IParkingService
     {
         private readonly List<ParkingSlot> _slots;
         private readonly Dictionary<string, ParkingTicket> _activeTickets;
